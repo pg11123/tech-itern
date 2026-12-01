@@ -9,4 +9,12 @@ export default defineConfig({
     include: ['src/tests/**/*.test.js'],
     environment: 'node',
   },
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+    },
+  },
 })
