@@ -152,6 +152,7 @@ export const ROUTES = Object.freeze({
   LOGIN: '/login',
   REGISTER: '/register',
   BATTLE: '/battle/:stageId',
+  SCORE: '/scores'
 });
 
 export const battlePath = (stageId) => `/battle/${stageId}`;

@@ -6,6 +6,7 @@ import Form from "./components/Form";
 import { Routes, Route } from "react-router";
 import MainMenu from "./components/MainMenu";
 import NotFound from "./components/NotFound";
+import Score from "./components/Score"
 import { ROUTES } from "./config/constants";
 import { useT } from "./i18n/useT";
 import { useSettingsStore } from "./store/useSettingsStore";
@@ -34,6 +35,10 @@ export default function App() {
         path={ROUTES.BATTLE}
         element={<Suspense fallback={battleFallback}><BattleScreen /></Suspense>}
       />
+      <Route 
+        path={ROUTES.SCORE}
+        element={<Score/>}
+        ></Route>
       <Route path="*" element={<NotFound />} />
       <Route path="/login" element={<Form />} />
       <Route path="/register" element={<Form />} />

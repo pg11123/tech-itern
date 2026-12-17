@@ -1,6 +1,7 @@
 const VARIANTS = {
   primary: 'border-green-500/60 bg-green-600 text-white hover:bg-emerald-500',
   secondary: 'border-white/20 bg-black/55 text-stone-100 hover:border-amber-400 hover:text-amber-300',
+  purple: 'border-white/20 bg-purple-800 text-stone-100 hover:border-indigo-500 hover:border-4',
   danger: 'border-red-500/60 bg-red-700/80 text-white hover:bg-red-600',
 };
 

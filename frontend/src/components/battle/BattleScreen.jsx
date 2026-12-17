@@ -60,7 +60,7 @@ export default function BattleScreen() {
     <main className="h-dvh w-full bg-black">
       {/* A new key on restart remounts the canvas: fresh battle, scene and controller. */}
       <PixiCanvas key={run} createScene={createScene}>
-        <BattleHud isSandbox={isSandbox} onRestart={() => setRun((value) => value + 1)} onQuit={() => navigate(ROUTES.HOME)} />
+        {<BattleHud isSandbox={isSandbox} onRestart={() => setRun((value) => value + 1)} onQuit={() => navigate(ROUTES.HOME)} onScore={() => navigate(ROUTES.SCORE)} />}
       </PixiCanvas>
     </main>
   );

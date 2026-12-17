@@ -14,7 +14,7 @@ import TurnBanner from './TurnBanner';
 const HUD_FONT = 'max(9px, 1.15cqw)';
 
 // React layer over the battle canvas: everything the player reads or taps.
-export default function BattleHud({ isSandbox, onRestart, onQuit }) {
+export default function BattleHud({ isSandbox, onRestart, onQuit, onScore}) {
   const view = useBattleUiStore((state) => state.view);
   const mode = useBattleUiStore((state) => state.mode);
   const paused = useBattleUiStore((state) => state.paused);
@@ -44,7 +44,7 @@ export default function BattleHud({ isSandbox, onRestart, onQuit }) {
         <ActionMenu />
       </div>
       {mode === UI_MODE.TIMING && <TimingBar />}
-      {paused && <PauseMenu onRestart={onRestart} onQuit={onQuit} showSeed={isSandbox} />}
+      {paused && <PauseMenu onRestart={onRestart} onQuit={onQuit} onScore = {onScore} showSeed={isSandbox} />}
       {mode === UI_MODE.OVER && <Results onRestart={onRestart} onQuit={onQuit} />}
     </div>
   );

@@ -5,7 +5,7 @@ import { useSettingsStore } from '../../store/useSettingsStore';
 import Button from '../ui/Button';
 import Modal from '../ui/Modal';
 
-export default function PauseMenu({ onRestart, onQuit, showSeed }) {
+export default function PauseMenu({ onRestart, onQuit,onScore, showSeed }) {
   const t = useT();
   const controller = useBattleUiStore((state) => state.controller);
   const seed = useBattleUiStore((state) => state.seed);
@@ -39,6 +39,7 @@ export default function PauseMenu({ onRestart, onQuit, showSeed }) {
             {option(TIMING_MODE.AUTO, t('pause.timingAuto'))}
           </div>
         </div>
+        <Button variant='purple' onClick={onScore}>{t('score')}</Button>
         <Button onClick={onRestart}>{t('pause.restart')}</Button>
         <Button variant="danger" onClick={onQuit}>
           {t('pause.quit')}

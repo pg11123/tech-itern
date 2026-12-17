@@ -13,6 +13,7 @@ export default {
   'form.login': 'Witaj Ponownie',
   'menu.sandbox': 'Arena testowa',
   'menu.hint': 'Stwórz konto w celu rozpoczęcia swojej przygody',
+  'score' : 'wyniki',
 
   "registerSubtitle": "Dołącz do świata gry.",
   "loginSubtitle": "Zaloguj się i kontynuuj przygodę.",
