@@ -12,8 +12,8 @@ export default {
   'menu.login': 'Log in',
   'form.login': 'Welcome back',
 
-    
-    
+
+  'score': "scores",    
   "registerSubtitle": "Join the world of gaming.",
   "loginSubtitle": "Log in and continue your adventure.",
   "username": "Player name",
