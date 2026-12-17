@@ -3,6 +3,7 @@ from typing import Annotated
 from sqlalchemy import create_engine, Column, Integer, String
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
 from app import passHash as ph
+from pydantic import BaseModel
 app = FastAPI()
 
 @app.get("/")
@@ -53,45 +54,54 @@ def get_db():
 
 # Użycie Annotated (nowoczesny i czytelny styl FastAPI dla zależności)
 DbSession = Annotated[Session, Depends(get_db)]
-
+class UserAuth(BaseModel):
+    username: str
+    password: str
 # 5. Punkty końcowe (Endpoints)
-@app.post("/users/")
-def create_user(nazwa: str, password: str, db: DbSession):
+@app.post("/api/auth/register")
+def create_user(user_data: UserAuth, db: DbSession):
     # Sprawdzenie czy użytkownik istnieje
-    db_user = db.query(Uzytkownik).filter(Uzytkownik.nazwa == nazwa).first()
+    db_user = db.query(Uzytkownik).filter(Uzytkownik.nazwa == user_data.username).first()
     if db_user:
         raise HTTPException(status_code=400, detail="nazwa zajęta.")
     
     # Tworzenie nowego rekordu
-    password_hash, salt = ph.hashuj(password)
-    new_user = Uzytkownik(nazwa=nazwa, password_hash=password_hash, salt=salt)
+    salt, password_hash = ph.hashuj(user_data.password)
+    new_user = Uzytkownik(nazwa=user_data.username, password_hash=password_hash, salt=salt)
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
     return new_user
 
-@app.get("/users/{user_id}")
-def read_user(user_id: int, db: DbSession):
-    user = db.query(Uzytkownik).filter(Uzytkownik.id == user_id).first()
+@app.post("/api/auth/login")
+def read_user(user_data: UserAuth, db: DbSession):
+    user = db.query(Uzytkownik).filter(Uzytkownik.nazwa == user_data.username).first()
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
+    print(user.salt, user.password_hash, user_data.password, ph.czyPoprawne(user.salt, user.password_hash, user_data.password)) 
+    if not ph.czyPoprawne(user.salt, user.password_hash, user_data.password):
+            raise HTTPException(status_code=401, detail="Incorrect password")
     return user
-@app.post("/wynik/")
-def dodaj_wynik_jesli_najwiekszy(uzytkownik_id: int, wynik: int, poziom_id: int, db: DbSession):
+class Score(BaseModel):
+    user_id: int
+    score: int
+    level_id: int
+@app.post("/api/savescore/")
+def dodaj_wynik_jesli_najwiekszy(save_data: Score, db: DbSession):
     # czy wynik jest wiekszy
-    if db.query(Wynik).filter(Wynik.uzytkownik_id == uzytkownik_id and Wynik.poziom_id == poziom_id and Wynik.wynik >= wynik).first():
+    if db.query(Wynik).filter(Wynik.uzytkownik_id == save_data.user_id and Wynik.poziom_id == save_data.level_id and Wynik.wynik >= save_data.score).first():
         return None
     #jeśli nie ma większego: usuń i dodaj nowy największy
-    wynik_mniejszy = db.query(Wynik).filter(Wynik.uzytkownik_id == uzytkownik_id and Wynik.poziom_id == poziom_id and Wynik.wynik < wynik).first()
+    wynik_mniejszy = db.query(Wynik).filter(Wynik.uzytkownik_id == save_data.user_id and Wynik.poziom_id == save_data.level_id and Wynik.wynik < save_data.score).first()
     if wynik_mniejszy is not None:
         db.delete(wynik_mniejszy)
         db.commit()
-    nowy_wynik = Wynik(uzytkownik_id = uzytkownik_id, wynik = wynik, poziom_id = poziom_id)
+    nowy_wynik = Wynik(uzytkownik_id = save_data.user_id, wynik = save_data.score, poziom_id = save_data.level_id)
     db.add(nowy_wynik)
     db.commit()
     db.refresh(nowy_wynik)
     return nowy_wynik
-@app.get("/wynik/{user_id}{poziom_id}")
+@app.get("/wynik/getscore")
 def read_wynik(uzytkownik_id: int, poziom_id: int, db: DbSession):
     wynik = db.query(Wynik).filter(Wynik.uzytkownik_id == uzytkownik_id and Wynik.poziom_id == poziom_id).first()
     if wynik is None:
